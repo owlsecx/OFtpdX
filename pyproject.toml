@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "oftpdx"
+version = "1.0"
+description = "FTP server configuration hardening auditor — parses vsftpd, ProFTPD (incl. mod_sftp) and Pure-FTPd configs into a directive model, then checks anonymous access, chroot/jail escape, FTPS/TLS enforcement, the FTP bounce attack, ProFTPD mod_copy (CVE-2015-3306), exposed secrets and file permissions, with CWE/ATT&CK mapping, A–F grade, server discovery, hardened templates and SARIF export"
+readme = "README.md"
+requires-python = ">=3.8"
+license = { text = "GPL-3.0" }
+authors = [{ name = "khaled.s.haddad" }]
+keywords = ["ftp", "vsftpd", "proftpd", "pure-ftpd", "ftps", "hardening", "audit", "sarif", "owlsec"]
+classifiers = [
+    "Environment :: Console",
+    "Intended Audience :: Information Technology",
+    "License :: OSI Approved :: GNU General Public License v3 (GPLv3)",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Topic :: Security",
+]
+
+[project.urls]
+Homepage = "https://owlsec.org"
+
+[project.scripts]
+OFtpdX = "oftpdx.entry_point:main"
+
+[tool.setuptools]
+packages = ["oftpdx"]

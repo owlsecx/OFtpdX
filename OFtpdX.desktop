@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=OFtpdX
+GenericName=FTP Server Config Hardening Auditor
+Comment=FTP server hardening auditor — vsftpd, ProFTPD (mod_sftp), Pure-FTPd; anonymous, chroot, FTPS, bounce, mod_copy, secrets; CWE/ATT&CK, A–F grade & SARIF
+Exec=x-terminal-emulator -e bash -c "OFtpdX; echo; read -n1 -r -p 'Press any key to close...'"
+Icon=/usr/share/icons/Owl.png
+Terminal=false
+Categories=OScan;
+Keywords=OFtpdX;owlsec;ftp;vsftpd;proftpd;pure-ftpd;ftps;hardening;audit;
+StartupNotify=true

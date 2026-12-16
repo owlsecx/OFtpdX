@@ -1,91 +1,94 @@
-# 🦉 OFtpdX
+<h1 align="center">🦉 OFtpdX</h1>
+
+<p align="center"><b>FTP Server Configuration Hardening Auditor</b><br/>
+vsftpd · ProFTPD (incl. mod_sftp) · Pure-FTPd — anonymous · chroot · FTPS · bounce · mod_copy · secrets</p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Platform-Linux-0a0c10?style=flat-square"/>
-  <img src="https://img.shields.io/badge/Category-ONetwork-blue?style=flat-square"/>
-  <img src="https://img.shields.io/badge/License-Source_by_2027-red?style=flat-square"/>
-  <img src="https://img.shields.io/badge/Part%20of-OwlSec%20Toolkit-7b5ea7?style=flat-square"/>
-  <img src="https://img.shields.io/badge/Version-1.0.0-cyan?style=flat-square"/>
+  <img src="https://img.shields.io/badge/Platform-Linux-0a0a0a?style=flat-square&labelColor=b30000"/>
+  <img src="https://img.shields.io/badge/Category-OScan-0a0a0a?style=flat-square&labelColor=b30000"/>
+  <img src="https://img.shields.io/badge/License-GPL--3.0-0a0a0a?style=flat-square&labelColor=b30000"/>
+  <img src="https://img.shields.io/badge/Python-3.8%2B-0a0a0a?style=flat-square&labelColor=b30000"/>
+  <img src="https://img.shields.io/badge/OwlSec-Toolkit-0a0a0a?style=flat-square&labelColor=b30000"/>
+  <img src="https://img.shields.io/badge/Version-1.0-0a0a0a?style=flat-square&labelColor=b30000"/>
 </p>
 
-> **OFtpdX** — FTP Server Configuration Hardening Auditor
+<p align="center">
+  <a href="https://github.com/owlsecx/OFtpdX/releases/tag/v1.0"><b>⬇️ Download v1.0</b></a> ·
+  <a href="https://owlsec.org"><b>owlsec.org</b></a>
+</p>
 
 ---
 
-> ⚠️ **AUTHORISED USE ONLY** — Use only on systems you own or have explicit written permission to test. Unauthorised use is illegal.
-
----
+> ⚠️ **AUTHORISED USE ONLY.** Audit FTP server configurations only on hosts you
+> own or are permitted to assess. OFtpdX is read-only and never connects to a
+> running server.
 
 ## 📌 Overview
 
-OFtpdX — FTP Server Configuration Hardening Auditor. It provides vsftpd — vsftpd.conf, vsftpd.user_list, ftpusers, per-user user_config_dir overrides, anon root, chroot / allow_writeable_chroot, FTPS enforcement, SSLv3 / TLSv1 / ciphers, PORT / PASV promiscuous. Built-in demo/self-test paths and severity gates help validate detections without touching production when those flags are used.
+> 🔓 Fully open source (GNU GPL-3.0) · pure Python standard library · no runtime dependencies.
 
----
+OFtpdX audits FTP server configurations **off disk** across the three common
+daemons — **vsftpd**, **ProFTPD** (including `mod_sftp`) and **Pure-FTPd**. It
+parses each config into a directive model and runs a catalogue of hardening
+checks: anonymous access, chroot / jail escape, FTPS / TLS enforcement, the
+classic **FTP bounce** attack, ProFTPD **mod_copy** (CVE-2015-3306), exposed
+secrets, and file permissions. Findings map to **CWE** and **MITRE ATT&CK**,
+carry a score and an A–F grade, and come with hardened configuration templates.
+It can discover which FTP servers are installed, and exports reports to TXT,
+Markdown, JSON, CSV and SARIF.
+
+## 💭 Why I built this
+
+FTP refuses to die, and every daemon hides its danger in a different directive —
+`anonymous_enable` here, `AllowChrootSymlinks` there, a stray `mod_copy` load
+that hands out CVE-2015-3306. Auditing it by hand means remembering three
+config languages and every footgun in each. I wanted one offline tool that reads
+vsftpd, ProFTPD and Pure-FTPd the way the daemons do, knows the full hardening
+checklist, maps each gap to CWE/ATT&CK, grades it, hands back a hardened
+template, and emits SARIF for CI — without ever touching a live server.
 
 ## ✨ Features
 
-- vsftpd — vsftpd.conf, vsftpd.user_list, ftpusers, per-user user_config_dir overrides, anon root, chroot / allow_writeable_chroot, FTPS enforcement, SSLv3 / TLSv1 / ciphers, PORT / PASV promiscuous
-- ProFTPD — Include-aware parser (conf.d, tls.conf, sql.conf, modules.conf), <Anonymous> / <Limit> semantics, mod_copy, DefaultRoot, RootLogin, TLS*, SQL / LDAP credentials, mod_sftp algorithms
-- Pure-FTPd — /etc/pure-ftpd/conf one-file-per-option and pure-ftpd.conf, TLS level, anon upload / mkdir, pureftpd.passwd permissions (hashes never read out)
-- Cert / key permissions, dpkg version EOL, SFTP hint
-- Secrets masked everywhere; --root discovery; CWE + MITRE
-- Export TXT / Markdown / JSON / CSV / SARIF 2.1.0
+- **Three daemons** — vsftpd, ProFTPD (incl. `mod_sftp`), Pure-FTPd
+- **Checks** — anonymous access, chroot / jail escape, FTPS/TLS, FTP bounce, `mod_copy` (CVE-2015-3306), secrets, permissions
+- **Discovery** — detect which FTP servers are installed
+- **CWE + MITRE ATT&CK** mapping, score, A–F grade, hardened templates
+- Export: **TXT · Markdown · JSON · CSV · SARIF**
+- Interactive menu TUI and a full non-interactive CLI, `--demo` self-test
 
----
+## 📥 Install
 
-## ⚙️ Requirements
-
-- **Linux**
-- **No Python installation needed** — runs as a standalone executable
-
----
+```bash
+git clone https://github.com/owlsecx/OFtpdX.git
+cd OFtpdX
+pip install .          # installs the `OFtpdX` command
+# or: python3 -m oftpdx
+```
 
 ## 🚀 Usage
 
 ```bash
-./OFtpdX                                     # interactive menu
-./OFtpdX --scan -r /path/to/root
-./OFtpdX --demo
-./OFtpdX --help
+OFtpdX                                          # interactive menu
+OFtpdX --file /etc/vsftpd.conf --server vsftpd   # audit a config file
+OFtpdX --file proftpd.conf --server proftpd --format sarif
+OFtpdX --demo --format json                      # self-test on built-in samples
+OFtpdX --list-rules                              # show the rule catalogue
 ```
 
----
+## 🗂️ Project layout
+
+A Python package (`oftpdx/`): `colour_design_system`, `banner`, `ui_primitives`,
+`config`, `finding_model`, `rule_catalogue`, `knowledge_base`, `path_helpers`,
+`parsers` (directive model + parsers), `shared_checks`, the per-daemon check
+modules (`vsftpd_checks`, `proftpd_checks`, `pureftpd_checks`), `audit_helpers`,
+`audit_scoring`, `discovery`, `rendering`, `exports`, `save_clipboard`,
+`hardened_templates`, `demo_selftest`, `interactive_modules`, `main_menu`,
+`cli_non_interactive_mode` and `entry_point`.
 
 ## 📦 Part of OwlSec Toolkit
 
-This tool is part of the **OwlSec** suite — a collection of 275+ security and privacy tools.
-
-🔗 [owlsec.org](https://owlsec.org)
-
----
+275+ original security and privacy tools — [owlsec.org](https://owlsec.org).
 
 ## ©️ License
 
-© 2026 Owlsec LLC. All rights reserved — source will be published by 1 January 2027.
-
-*Tools are distributed as pre-built executables until their source is published, by 1 January 2027 at the latest.*
-
----
-
-## 🔍 Verification & Transparency
-
-This tool is a pre-built executable until its source is published. These files let you see exactly what is inside it,
-without the source:
-
-- [`SBOM.cdx.json`](SBOM.cdx.json) — CycloneDX inventory: SHA-256 of this
-  binary, bundled CPython version, and every bundled library with its exact
-  version and license. Feed it to Grype, Trivy or Dependency-Track to audit
-  our dependencies for CVEs yourself.
-- [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md) — the full license text
-  of every third-party component, extracted from this binary.
-
-**No telemetry, no analytics, no licence check-in.** This tool does not phone
-home. Verify that claim yourself:
-
-```bash
-sudo strace -f -e trace=network ./OFtpdX --help   # watch every network call
-firejail --net=none ./OFtpdX --help               # deny the network entirely
-```
-
-Release signing, GPL compliance and vulnerability reporting:
-[**TRUST.md**](https://github.com/owlsecx/owl-os/blob/main/TRUST.md)
+© 2026 Khaled.s.Haddad / Owlsec LLC — [GNU GPL-3.0](LICENSE).
