@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from .presence import path_entries, path_is_dir, path_is_file
 from pathlib import Path
 from typing import Any, Dict, List, Set, Tuple
 import glob
@@ -42,28 +43,28 @@ def discover(root: Path) -> Dict[str, List[Path]]:
             for s in sorted(glob.glob(str(root / pat))):
                 p = Path(s)
                 if prod == "pureftpd":
-                    if p.is_dir():
-                        if (p / "conf").is_dir() and any((p / "conf").iterdir()):
+                    if path_is_dir(p):
+                        if path_is_dir(p / "conf") and any(path_entries(p / "conf")):
                             add(prod, p)
-                        elif (p / "pure-ftpd.conf").is_file():
+                        elif path_is_file(p / "pure-ftpd.conf"):
                             add(prod, p / "pure-ftpd.conf")
-                    elif p.is_file():
+                    elif path_is_file(p):
                         add(prod, p)
-                elif p.is_file():
+                elif path_is_file(p):
                     add(prod, p)
     # drop pure-ftpd.conf if the conf/ directory of the same tree was found
-    dirs = [p for p in found["pureftpd"] if p.is_dir()]
-    found["pureftpd"] = [p for p in found["pureftpd"] if p.is_dir() or not any(p.parent == d for d in dirs)]
+    dirs = [p for p in found["pureftpd"] if path_is_dir(p)]
+    found["pureftpd"] = [p for p in found["pureftpd"] if path_is_dir(p) or not any(p.parent == d for d in dirs)]
     return found
 
 def expand_input(p: Path, product: str) -> List[Path]:
     """CLI/menu input → list of audit targets for one product."""
-    if not p.is_dir():
+    if not path_is_dir(p):
         return [p]
     if product == "vsftpd":
-        if (p / "vsftpd.conf").is_file():
+        if path_is_file(p / "vsftpd.conf"):
             return [p / "vsftpd.conf"]
-        return sorted(f for f in p.glob("*.conf") if f.is_file()) or [p]
+        return sorted(f for f in p.glob("*.conf") if path_is_file(f)) or [p]
     return [p]
 
 def audit_targets(targets: Dict[str, List[Path]], ctx: Ctx) -> Dict[str, Any]:
@@ -72,7 +73,7 @@ def audit_targets(targets: Dict[str, List[Path]], ctx: Ctx) -> Dict[str, Any]:
     for product in PRODUCTS:
         for p in targets.get(product, []):
             for q in expand_input(p, product):
-                disp = ctx.display(q) + ("/" if q.is_dir() else "")
+                disp = ctx.display(q) + ("/" if path_is_dir(q) else "")
                 reports.append(audit_doc(Doc(product, [q], ctx, disp)))
     allf = [f for r in reports for f in r["findings"]]
     return {"tool": "OFtpdX", "version": __version__, "generated": stamp(utc=True) + "Z",

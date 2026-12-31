@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from .presence import path_entries, path_is_dir, path_is_file
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Set, Tuple
 import difflib
@@ -58,7 +59,7 @@ class Doc:
         self.ctx = ctx
         self.display = display
         p0 = paths[0]
-        self.base: Path = p0 if p0.is_dir() else p0.parent
+        self.base: Path = p0 if path_is_dir(p0) else p0.parent
         self.dirs: List[Dir] = []
         self.files: List[Path] = []
         self.dir_paths: List[Path] = []
@@ -148,19 +149,19 @@ def _parse_vsftpd_file(doc: Doc, p: Path) -> List[Dir]:
 def parse_vsftpd(doc: Doc) -> None:
     p0 = doc.paths[0]
     main = p0
-    if p0.is_dir():
+    if path_is_dir(p0):
         main = which_exists([p0 / "vsftpd.conf"]) or next(iter(sorted(p0.glob("*.conf"))), p0 / "vsftpd.conf")
     doc.dirs = _parse_vsftpd_file(doc, main)
     base, ctx = main.parent, doc.ctx
     ucd = doc.val("user_config_dir")
     if ucd:
         rp = ctx.real(ucd, base)
-        doc.companions["user_config_dir"] = rp if rp.is_dir() else None
-        if rp.is_dir():
+        doc.companions["user_config_dir"] = rp if path_is_dir(rp) else None
+        if path_is_dir(rp):
             doc.dir_paths.append(rp)
             try:
-                for f in sorted(rp.iterdir())[: int(CONFIG.get("max_files", 400))]:
-                    if f.is_file():
+                for f in sorted(path_entries(rp))[: int(CONFIG.get("max_files", 400))]:
+                    if path_is_file(f):
                         doc.user_cfgs[f.name] = _parse_vsftpd_file(doc, f)
             except OSError as e:
                 doc.read_errors.append((doc.disp(rp), str(e)))
@@ -207,16 +208,16 @@ def _expand_include(doc: Doc, arg: str, base: Path) -> Tuple[List[Path], Optiona
     rp = doc.ctx.real(raw, base)
     s = str(rp)
     if any(c in s for c in "*?["):
-        files = [Path(x) for x in sorted(glob.glob(s)) if Path(x).is_file()]
-        return files, None if files or Path(os.path.dirname(s)).is_dir() else raw
-    if rp.is_dir():
+        files = [Path(x) for x in sorted(glob.glob(s)) if path_is_file(Path(x))]
+        return files, None if files or path_is_dir(Path(os.path.dirname(s))) else raw
+    if path_is_dir(rp):
         doc.dir_paths.append(rp)
         try:
-            return [f for f in sorted(rp.iterdir()) if f.is_file() and not f.name.startswith(".")
+            return [f for f in sorted(path_entries(rp)) if path_is_file(f) and not f.name.startswith(".")
                     and not f.name.endswith(("~", ".dpkg-old", ".dpkg-dist", ".bak", ".orig", ".rpmsave"))], None
         except OSError:
             return [], raw
-    if rp.is_file():
+    if path_is_file(rp):
         return [rp], None
     return [], raw
 
@@ -271,9 +272,9 @@ def _parse_proftpd_file(doc: Doc, p: Path, stack: List[Tuple[str, str, int]], de
 def parse_proftpd(doc: Doc) -> None:
     p0 = doc.paths[0]
     mains: List[Path]
-    if p0.is_dir():
+    if path_is_dir(p0):
         m = which_exists([p0 / "proftpd.conf"])
-        mains = [m] if m else sorted(f for f in p0.glob("*.conf") if f.is_file())
+        mains = [m] if m else sorted(f for f in p0.glob("*.conf") if path_is_file(f))
     else:
         mains = [p0]
     seen: Set[str] = set()
@@ -294,16 +295,16 @@ def _pure_value(text: str) -> str:
 def parse_pureftpd(doc: Doc) -> None:
     p0 = doc.paths[0]
     ctx = doc.ctx
-    if p0.is_dir():
-        confdir = p0 / "conf" if (p0 / "conf").is_dir() else p0
+    if path_is_dir(p0):
+        confdir = p0 / "conf" if path_is_dir(p0 / "conf") else p0
         single = which_exists([p0 / "pure-ftpd.conf"]) if confdir == p0 else None
-        if single and not any(f.name.lower() in PUREFTPD_KEYS for f in p0.iterdir() if f.is_file()):
+        if single and not any(f.name.lower() in PUREFTPD_KEYS for f in path_entries(p0) if path_is_file(f)):
             _parse_pure_single(doc, single)
             doc.base = p0
         else:
             doc.dir_paths.append(confdir)
-            for f in sorted(confdir.iterdir())[: int(CONFIG.get("max_files", 400))]:
-                if not f.is_file() or f.name.startswith(".") or f.name.endswith(
+            for f in sorted(path_entries(confdir))[: int(CONFIG.get("max_files", 400))]:
+                if not path_is_file(f) or f.name.startswith(".") or f.name.endswith(
                         ("~", ".dpkg-old", ".dpkg-dist", ".bak", ".orig")):
                     continue
                 t = doc.text_of(f)

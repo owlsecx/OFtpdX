@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from .presence import path_is_file
 from typing import Any, Dict, List, Optional, Set, Tuple
 
 from .audit_helpers import _safe_run
@@ -57,8 +58,9 @@ def check_proftpd_anon(doc: Doc) -> F:
             body = [d for d in doc.dirs if d.scope and d.scope[-1][2] == lb["bid"]]
             keys = {d.key for d in body}
             if cmds & {"WRITE", "STOR", "ALL"} and "denyall" in keys and "allowall" not in keys:
+                # inside <Directory *> the limit covers everything, in another directory only a part
                 if not [b for b in doc.blocks if b["kind"] == "directory" and b["bid"] in lb["parents"]
-                        and aid in b["parents"]]:
+                        and aid in b["parents"] and b["arg"].strip("\"' ") not in ("*", "/*", "/", "~", "~/*")]:
                     denied = True
             if cmds & _WRITE_CMDS and "allowall" in keys:
                 out.append(finding("PRO-003", evidence="<Limit " + lb["arg"] + "> AllowAll", file=lb["file"],
@@ -213,7 +215,7 @@ def check_proftpd_secrets(doc: Doc) -> F:
                                mask_secret(a[1]) + "  (mode " + mode_str(p) + ")"))
     for d in doc.all("AuthUserFile"):
         p = doc.ctx.real(d.first(), doc.base)
-        if p.is_file() and is_world_readable(p):
+        if path_is_file(p) and is_world_readable(p):
             out.append(fnd(doc, "PRO-027", d, evidence=doc.disp(p) + " mode " + mode_str(p)))
     return out
 

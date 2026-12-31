@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "oftpdx"
-version = "1.0"
+version = "2.0.0"
 description = "FTP server configuration hardening auditor — parses vsftpd, ProFTPD (incl. mod_sftp) and Pure-FTPd configs into a directive model, then checks anonymous access, chroot/jail escape, FTPS/TLS enforcement, the FTP bounce attack, ProFTPD mod_copy (CVE-2015-3306), exposed secrets and file permissions, with CWE/ATT&CK mapping, A–F grade, server discovery, hardened templates and SARIF export"
 readme = "README.md"
 requires-python = ">=3.8"

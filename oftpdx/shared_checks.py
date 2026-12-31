@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from .presence import path_exists, path_is_dir
 from typing import Any, Dict, List, Optional, Set, Tuple
 import re
 
@@ -21,9 +22,9 @@ def check_key_file(doc: Doc, d: Optional[Dir], raw: str, is_key: bool = True) ->
     if not raw or raw.lower() in ("none", "off"):
         return out
     p = doc.ctx.real(raw, doc.base)
-    if not doc.ctx.system_view and not p.exists() and raw.startswith("/"):
+    if not doc.ctx.system_view and not path_exists(p) and raw.startswith("/"):
         return out  # host path outside the audited tree — cannot judge
-    if not p.exists():
+    if not path_exists(p):
         out.append(fnd(doc, "FTP-006", d, evidence=_clip(raw, 80) + " not found"))
         return out
     if is_key and CONFIG.get("check_perms", True) and is_world_readable(p):
@@ -90,7 +91,7 @@ def resolve_home(ctx: Ctx, user: str, fallbacks: Tuple[str, ...] = ("/srv/ftp", 
     if not ctx.system_view:
         return None
     for f in fallbacks:
-        if ctx.real(f).is_dir():
+        if path_is_dir(ctx.real(f)):
             return f
     return None
 
@@ -103,6 +104,6 @@ def check_anon_root(doc: Doc, rid_writable: str, rid_sensitive: Optional[str], p
     if rid_sensitive and norm.rstrip("/") in [s.rstrip("/") for s in _SENSITIVE_DIRS] + [""]:
         out.append(fnd(doc, rid_sensitive, d, evidence="anonymous root = " + (norm or "/")))
     rp = doc.ctx.real(norm)
-    if rp.is_dir() and (doc.ctx.system_view or doc.ctx.root) and is_world_writable(rp):
+    if path_is_dir(rp) and (doc.ctx.system_view or doc.ctx.root) and is_world_writable(rp):
         out.append(fnd(doc, rid_writable, d, evidence=norm + " mode " + mode_str(rp)))
     return out

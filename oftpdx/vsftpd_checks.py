@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from .presence import path_entries, path_is_file
 from typing import Any, Dict, Optional, Tuple
 import re
 
@@ -114,7 +115,7 @@ def check_vsftpd_user_cfgs(doc: Doc) -> F:
     if rp is not None and CONFIG.get("check_perms", True):
         bad = [rp] if (is_world_writable(rp) or is_group_writable(rp)) else []
         try:
-            bad += [f for f in rp.iterdir() if f.is_file() and (is_world_writable(f) or is_group_writable(f))]
+            bad += [f for f in path_entries(rp) if path_is_file(f) and (is_world_writable(f) or is_group_writable(f))]
         except OSError:
             pass
         for b in bad[:10]:

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from .presence import path_is_file
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 import os
@@ -180,7 +181,7 @@ def ver_tuple(v: str) -> Tuple[int, ...]:
 def which_exists(cands: List[Path]) -> Optional[Path]:
     for c in cands:
         try:
-            if c and str(c) and c.is_file():
+            if c and str(c) and path_is_file(c):
                 return c
         except OSError:
             continue
